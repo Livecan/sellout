@@ -14,7 +14,6 @@ export default function HomePage() {
     <div className="space-y-8">
       <section className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight">Things for sale</h1>
-        <p className="text-muted-foreground">{siteConfig.tagline} Prices are in EUR; other currencies are approximate.</p>
       </section>
       {/* Which items are listed depends on the visitor's access cookie, so this part renders per request. */}
       <Suspense fallback={<p className="py-16 text-center text-muted-foreground">Loading items…</p>}>

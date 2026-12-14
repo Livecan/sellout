@@ -73,8 +73,13 @@ export default async function AdminItemsPage() {
                       <ItemPhoto image={item.images[0]} alt="" sizes="48px" />
                     </div>
                   </TableCell>
-                  <TableCell className="max-w-xs">
-                    <Link href={`/admin/items/${item.id}/edit`} className="font-medium hover:underline">
+                  {/* The table keeps cells on one line by default; let long titles wrap (at most two lines). */}
+                  <TableCell className="w-full min-w-48 whitespace-normal">
+                    <Link
+                      href={`/admin/items/${item.id}/edit`}
+                      title={item.title}
+                      className="line-clamp-2 font-medium break-words hover:underline"
+                    >
                       {item.isPrivate && <Lock className="mr-1 inline size-3.5 align-[-2px]" aria-label="Private" />}
                       {item.title}
                     </Link>

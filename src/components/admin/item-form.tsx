@@ -186,14 +186,21 @@ export function ItemForm({ item, existingCategories }: ItemFormProps) {
 
         <ItemFields key={draftVersion} defaults={draft} existingCategories={existingCategories} />
 
-        {state.error && <p className="text-sm text-destructive">{state.error}</p>}
-        <div className="flex gap-3">
-          <Button type="submit" disabled={isPending || uploadingCount > 0}>
-            {isPending ? "Saving…" : uploadingCount > 0 ? "Uploading photos…" : item ? "Save changes" : "Create item"}
-          </Button>
-          <Button asChild variant="ghost">
-            <Link href="/admin">Cancel</Link>
-          </Button>
+        {/* Stays at the bottom of the screen while scrolling, so saving never needs a scroll to the end. */}
+        <div className="sticky bottom-0 z-10 -mx-4 space-y-2 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:mx-0 sm:rounded-t-lg sm:border-x">
+          {state.error && (
+            <p role="alert" className="text-sm text-destructive">
+              {state.error}
+            </p>
+          )}
+          <div className="flex items-center gap-3">
+            <Button type="submit" disabled={isPending || uploadingCount > 0}>
+              {isPending ? "Saving…" : uploadingCount > 0 ? "Uploading photos…" : item ? "Save changes" : "Create item"}
+            </Button>
+            <Button asChild variant="ghost">
+              <Link href="/admin">Cancel</Link>
+            </Button>
+          </div>
         </div>
       </form>
     </div>
