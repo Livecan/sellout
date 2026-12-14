@@ -3,14 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Markdown from "react-markdown";
-import { ArrowLeft, CalendarClock, Lock, Tag } from "lucide-react";
+import { ArrowLeft, CalendarClock, CalendarPlus, Lock, Tag } from "lucide-react";
 import { AccessCodeForm } from "@/components/access-code-form";
 import { Price } from "@/components/currency/price";
 import { PhotoGallery } from "@/components/item/photo-gallery";
-import { AvailabilityText, PrivateBadge, StatusBadge } from "@/components/item/item-badges";
+import { AvailabilityText, PrivateBadge, StatusBadge, formatAddedDate } from "@/components/item/item-badges";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { getItemById } from "@/lib/items";
-import { getCategories } from "@/lib/categories";
 import { getExchangeRates } from "@/lib/exchange-rates";
 import { getPrivateItemsAccess } from "@/lib/auth";
 import { buildItemUrl } from "@/lib/site-config";
@@ -56,16 +55,13 @@ export default function ItemPage({ params }: PageProps<"/items/[id]">) {
 
 async function ItemDetails({ params }: Pick<PageProps<"/items/[id]">, "params">) {
   const { id } = await params;
-  const [item, categories, rates, access] = await Promise.all([
+  const [item, rates, access] = await Promise.all([
     getItemById(id),
-    getCategories(),
     getExchangeRates(),
     getPrivateItemsAccess(),
   ]);
   if (!item) notFound();
   if (item.isPrivate && !access.canSeePrivateItems) return <LockedItem returnTo={`/items/${item.id}`} />;
-
-  const categoryNames = categories.filter((category) => item.categories.includes(category.slug)).map((c) => c.name);
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
@@ -90,12 +86,16 @@ async function ItemDetails({ params }: Pick<PageProps<"/items/[id]">, "params">)
               <AvailabilityText item={item} />
             </li>
           )}
-          {categoryNames.length > 0 && (
+          {item.categories.length > 0 && (
             <li className="flex items-center gap-2">
               <Tag className="size-4 shrink-0" />
-              {categoryNames.join(", ")}
+              {item.categories.join(", ")}
             </li>
           )}
+          <li className="flex items-center gap-2">
+            <CalendarPlus className="size-4 shrink-0" />
+            Added <time dateTime={item.createdAt}>{formatAddedDate(item.createdAt)}</time>
+          </li>
         </ul>
 
         <ContactSection item={item} rates={rates} />

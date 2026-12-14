@@ -1,17 +1,17 @@
 import Link from "next/link";
 import { ExternalLink, Lock, Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Hint } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ItemPhoto } from "@/components/item/item-photo";
 import { DeleteItemButton, ItemStatusSelect } from "@/components/admin/item-row-controls";
 import { requireAdmin } from "@/lib/auth";
 import { getAllItems } from "@/lib/items";
-import { getCategories } from "@/lib/categories";
 import { formatMoney } from "@/lib/currency";
 import type { Item } from "@/lib/types";
 
-const UPDATED_AT_FORMAT = new Intl.DateTimeFormat("en-GB", {
+const TIMESTAMP_FORMAT = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
   hour: "2-digit",
@@ -25,8 +25,7 @@ function sumPrices(items: Item[]): string {
 
 export default async function AdminItemsPage() {
   await requireAdmin();
-  const [items, categories] = await Promise.all([getAllItems(), getCategories()]);
-  const categoryNameBySlug = new Map(categories.map((category) => [category.slug, category.name]));
+  const items = await getAllItems();
 
   const soldItems = items.filter((item) => item.status === "sold");
   const bookedItems = items.filter((item) => item.status === "booked");
@@ -80,7 +79,8 @@ export default async function AdminItemsPage() {
                       {item.title}
                     </Link>
                     <p className="text-xs text-muted-foreground">
-                      Updated {UPDATED_AT_FORMAT.format(new Date(item.updatedAt))}
+                      Added {TIMESTAMP_FORMAT.format(new Date(item.createdAt))}
+                      {item.updatedAt !== item.createdAt && ` · updated ${TIMESTAMP_FORMAT.format(new Date(item.updatedAt))}`}
                       {item.bookingRequired &&
                         ` · Booking fee ${item.bookingFee !== null ? formatMoney(item.bookingFee, "EUR") : "—"}`}
                     </p>
@@ -91,25 +91,29 @@ export default async function AdminItemsPage() {
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
                     <div className="flex flex-wrap gap-1">
-                      {item.categories.map((slug) => (
-                        <Badge key={slug} variant="outline">
-                          {categoryNameBySlug.get(slug) ?? slug}
+                      {item.categories.map((name) => (
+                        <Badge key={name} variant="outline">
+                          {name}
                         </Badge>
                       ))}
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end">
-                      <Button asChild variant="ghost" size="icon-sm" aria-label={`View ${item.title}`}>
-                        <Link href={`/items/${item.id}`} target="_blank">
-                          <ExternalLink />
-                        </Link>
-                      </Button>
-                      <Button asChild variant="ghost" size="icon-sm" aria-label={`Edit ${item.title}`}>
-                        <Link href={`/admin/items/${item.id}/edit`}>
-                          <Pencil />
-                        </Link>
-                      </Button>
+                      <Hint label="Open on the site (new tab)">
+                        <Button asChild variant="ghost" size="icon-sm" aria-label={`View ${item.title}`}>
+                          <Link href={`/items/${item.id}`} target="_blank">
+                            <ExternalLink />
+                          </Link>
+                        </Button>
+                      </Hint>
+                      <Hint label="Edit">
+                        <Button asChild variant="ghost" size="icon-sm" aria-label={`Edit ${item.title}`}>
+                          <Link href={`/admin/items/${item.id}/edit`}>
+                            <Pencil />
+                          </Link>
+                        </Button>
+                      </Hint>
                       <DeleteItemButton itemId={item.id} title={item.title} />
                     </div>
                   </TableCell>

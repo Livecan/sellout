@@ -20,6 +20,7 @@ export interface Item {
   price: number;
   bookingRequired: boolean;
   bookingFee: number | null;
+  /** Free-text category names, e.g. ["Furniture", "Kids"]. The home page filters on these. */
   categories: string[];
   images: ItemImage[];
   availableFrom: string | null;
@@ -30,11 +31,4 @@ export interface Item {
   /** ISO timestamps. updatedAt changes on every save or status change; it equals createdAt until then. */
   createdAt: string;
   updatedAt: string;
-}
-
-export interface Category {
-  id: string;
-  slug: string;
-  name: string;
-  order: number;
 }

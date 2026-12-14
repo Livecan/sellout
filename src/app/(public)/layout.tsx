@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContactInfo } from "@/components/contact-info";
 import { CurrencySwitcher } from "@/components/currency/currency-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { WhatsAppButton } from "@/components/whatsapp-button";
@@ -7,15 +8,17 @@ import { siteConfig } from "@/lib/site-config";
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+      {/* Not sticky: the contact text can span several lines and would cover too much of a phone screen. */}
+      <header className="border-b bg-background">
+        <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-start gap-x-4 gap-y-2 px-4 py-3 md:grid-cols-[auto_1fr_auto]">
           <Link href="/" className="text-lg font-semibold tracking-tight">
             {siteConfig.name}
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 md:order-last">
             <ThemeSwitcher />
             <CurrencySwitcher />
           </div>
+          <ContactInfo className="col-span-full md:col-span-1 md:text-right" />
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>

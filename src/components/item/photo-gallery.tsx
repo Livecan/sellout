@@ -2,20 +2,27 @@
 
 import { useState } from "react";
 import { ItemPhoto } from "@/components/item/item-photo";
+import { PhotoLightbox } from "@/components/item/photo-lightbox";
 import type { ItemImage } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function PhotoGallery({ images, title }: { images: ItemImage[]; title: string }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const selectedImage = images[selectedIndex];
 
   return (
     <div className="space-y-3">
       <div className="aspect-[4/3] overflow-hidden rounded-xl border bg-background">
         {selectedImage ? (
-          <a href={selectedImage.url} target="_blank" rel="noopener noreferrer" title="Open full size">
+          <button
+            type="button"
+            onClick={() => setLightboxIndex(selectedIndex)}
+            aria-label="Show photos full screen"
+            className="block h-full w-full cursor-zoom-in"
+          >
             <ItemPhoto image={selectedImage} alt={title} fit="contain" sizes="(min-width: 1024px) 50vw, 100vw" preload />
-          </a>
+          </button>
         ) : (
           <ItemPhoto image={undefined} alt={title} sizes="100vw" className="h-full" />
         )}
@@ -39,6 +46,16 @@ export function PhotoGallery({ images, title }: { images: ItemImage[]; title: st
           ))}
         </div>
       )}
+      <PhotoLightbox
+        images={images}
+        title={title}
+        index={lightboxIndex}
+        onIndexChange={(index) => {
+          setLightboxIndex(index);
+          // Browsing in the overlay also moves the photo shown on the page.
+          if (index !== null) setSelectedIndex(index);
+        }}
+      />
     </div>
   );
 }

@@ -4,27 +4,27 @@ import { useState } from "react";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { ItemCard } from "@/components/item/item-card";
+import { collectCategoryNames, hasCategory } from "@/lib/categories";
 import type { ExchangeRates } from "@/lib/currency";
-import type { Category, Item, ItemStatus } from "@/lib/types";
+import type { Item, ItemStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const STATUS_SORT_ORDER: Record<ItemStatus, number> = { available: 0, booked: 1, sold: 2 };
 
-/** Available first, then booked, then sold; within each group the most recently changed first. */
+/** Available first, then booked, then sold; within each group the most recently added first. */
 function compareForHomePage(a: Item, b: Item): number {
   const byStatus = STATUS_SORT_ORDER[a.status] - STATUS_SORT_ORDER[b.status];
   if (byStatus !== 0) return byStatus;
-  return b.updatedAt.localeCompare(a.updatedAt); // ISO timestamps sort correctly as strings
+  return b.createdAt.localeCompare(a.createdAt); // ISO timestamps sort correctly as strings
 }
 
 interface ItemBrowserProps {
   items: Item[];
-  categories: Category[];
   rates: ExchangeRates;
 }
 
 /** Home page grid with category filter chips and a "show sold" toggle. Filtering happens in the browser. */
-export function ItemBrowser({ items, categories, rates }: ItemBrowserProps) {
+export function ItemBrowser({ items, rates }: ItemBrowserProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [isShowingSold, setIsShowingSold] = useState(false);
 
@@ -32,15 +32,12 @@ export function ItemBrowser({ items, categories, rates }: ItemBrowserProps) {
   const itemsForSale = isShowingSold ? items : items.filter((item) => item.status !== "sold");
 
   // Only offer categories that currently contain something.
-  const visibleCategories = categories.filter((category) =>
-    itemsForSale.some((item) => item.categories.includes(category.slug)),
-  );
-  const activeCategory = visibleCategories.some((category) => category.slug === selectedCategory)
-    ? selectedCategory
-    : null;
+  const visibleCategories = collectCategoryNames(itemsForSale);
+  const activeCategory =
+    visibleCategories.find((name) => name.toLowerCase() === selectedCategory?.toLowerCase()) ?? null;
 
   const shownItems = itemsForSale
-    .filter((item) => !activeCategory || item.categories.includes(activeCategory))
+    .filter((item) => !activeCategory || hasCategory(item, activeCategory))
     .toSorted(compareForHomePage);
 
   return (
@@ -48,12 +45,12 @@ export function ItemBrowser({ items, categories, rates }: ItemBrowserProps) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
           <CategoryChip label="All" isActive={!activeCategory} onClick={() => setSelectedCategory(null)} />
-          {visibleCategories.map((category) => (
+          {visibleCategories.map((name) => (
             <CategoryChip
-              key={category.id}
-              label={category.name}
-              isActive={activeCategory === category.slug}
-              onClick={() => setSelectedCategory(category.slug)}
+              key={name}
+              label={name}
+              isActive={activeCategory === name}
+              onClick={() => setSelectedCategory(name)}
             />
           ))}
         </div>

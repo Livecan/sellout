@@ -8,6 +8,19 @@ export function formatAvailableFromDate(isoDate: string): string {
   return DATE_FORMAT.format(new Date(`${isoDate}T00:00:00Z`));
 }
 
+// A fixed time zone gives the same text on the server and in the browser.
+const ADDED_DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Europe/Bratislava",
+});
+
+/** "12 Dec 2026" for an ISO timestamp such as an item's createdAt. */
+export function formatAddedDate(isoTimestamp: string): string {
+  return ADDED_DATE_FORMAT.format(new Date(isoTimestamp));
+}
+
 export function StatusBadge({ status }: { status: Item["status"] }) {
   if (status === "sold") return <Badge variant="secondary">Sold</Badge>;
   if (status === "booked") return <Badge className="bg-amber-500 text-white hover:bg-amber-500">Booked</Badge>;

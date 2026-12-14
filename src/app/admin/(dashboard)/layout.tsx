@@ -5,12 +5,13 @@ import { ExternalLink, LogOut } from "lucide-react";
 import { logOut } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <TooltipProvider>
       <header className="border-b bg-background">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <Link href="/admin" className="font-semibold">
@@ -19,9 +20,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <nav className="flex gap-4 text-sm">
             <Link href="/admin" className="text-muted-foreground hover:text-foreground">
               Items
-            </Link>
-            <Link href="/admin/categories" className="text-muted-foreground hover:text-foreground">
-              Categories
             </Link>
             <Link href="/admin/access" className="text-muted-foreground hover:text-foreground">
               Access code
@@ -44,6 +42,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* Admin pages read the login cookie, so they render per request inside this boundary. */}
         <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>{children}</Suspense>
       </main>
-    </>
+    </TooltipProvider>
   );
 }

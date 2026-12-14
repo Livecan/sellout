@@ -50,7 +50,9 @@ function toItem(doc: WithId<Document>): Item {
     price: toNumberOrNull(doc.price) ?? 0,
     bookingRequired: Boolean(doc.bookingRequired),
     bookingFee: toNumberOrNull(doc.bookingFee),
-    categories: Array.isArray(doc.categories) ? doc.categories.map(String) : [],
+    categories: Array.isArray(doc.categories)
+      ? doc.categories.map((category: unknown) => String(category).trim()).filter(Boolean)
+      : [],
     images: toItemImages(doc.images),
     availableFrom: toIsoDate(doc.availableFrom),
     availableNote: String(doc.availableNote ?? ""),

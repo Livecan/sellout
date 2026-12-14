@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Trash2 } from "lucide-react";
 import { deleteItem, setItemStatus } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
+import { Hint } from "@/components/ui/tooltip";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   AlertDialog,
@@ -60,11 +61,13 @@ export function DeleteItemButton({ itemId, title }: { itemId: string; title: str
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={`Delete ${title}`} disabled={isPending}>
-          <Trash2 />
-        </Button>
-      </AlertDialogTrigger>
+      <Hint label="Delete">
+        <AlertDialogTrigger asChild>
+          <Button variant="ghost" size="icon-sm" aria-label={`Delete ${title}`} disabled={isPending}>
+            <Trash2 />
+          </Button>
+        </AlertDialogTrigger>
+      </Hint>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete “{title}”?</AlertDialogTitle>
